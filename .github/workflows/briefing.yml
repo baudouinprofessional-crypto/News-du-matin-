@@ -1,0 +1,35 @@
+# ================================================================
+# PLANIFICATEUR AUTOMATIQUE — GitHub Actions
+# ================================================================
+# Ce fichier dit à GitHub : "lance le script tous les matins"
+# ================================================================
+
+name: ☀️ Briefing Matinal
+
+on:
+  schedule:
+    # Tous les jours à 7h00 heure de Paris (UTC+1 hiver / UTC+2 été)
+    - cron: '0 6 * * *'   # → 7h en hiver (de fin oct. à fin mars)
+    # Pour l'heure d'été (fin mars à fin oct.) passe le 0 en 5 :
+    # - cron: '0 5 * * *'
+
+  workflow_dispatch:        # ← Bouton "Run workflow" dans GitHub pour tester
+
+jobs:
+  envoyer-briefing:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer les fichiers du repo
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Lancer le script de briefing
+        run: node send-briefing.js
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
